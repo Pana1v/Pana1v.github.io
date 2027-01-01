@@ -111,7 +111,7 @@ const META: Record<string, Meta> = {
   'flipkart-grid': {
     kinds: ['competition'], shape: 'vision',
     facts: ['YOLOv11 / v9 freshness', 'U-Net segmentation', 'CNN OCR'],
-    summary: 'A camera system that reads product labels and judges how fresh produce is.',
+    summary: 'Scans groceries, reads their labels, estimates how long perishables will last, and has a language model write it up.',
   },
   'rigbetel-inter-iit': {
     kinds: ['competition'], shape: 'swarm',

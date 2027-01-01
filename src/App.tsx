@@ -14,7 +14,7 @@ const PHOTOS: { src: string; cap: string; ar: number; row: number }[] = [
   { src: '/gallery/addverb.jpg', cap: 'AMR work at Addverb', ar: 2.24, row: 1 },
 ];
 
-const NAV: [string, string][] = [['projects', 'Projects'], ['gallery', 'Gallery'], ['writing', 'Writing'], ['experience', 'Experience'], ['contact', 'Contact']];
+const NAV: [string, string][] = [['projects', 'Projects'], ['writing', 'Writing'], ['gallery', 'Gallery'], ['experience', 'Experience'], ['contact', 'Contact']];
 
 // What the grid shows, in order. A project missing here lands in the last group.
 const GROUPS: [string, string[]][] = [
@@ -142,18 +142,23 @@ export default function App() {
           ))}
         </section>
 
+        <section id="writing" className="posts">
+          <h2>Writing</h2>
+          {ESSAYS.map((e) => (
+            <a key={e.id} className={e.image ? 'post' : 'post bare'} href={e.href} target="_blank" rel="noopener">
+              {e.image && <img src={e.image} alt="" loading="lazy" />}
+              <h3>{e.title}</h3>
+              <p>{e.summary}</p>
+              <span className="dim">{e.hrefLabel}, {e.year}</span>
+            </a>
+          ))}
+        </section>
+
         <section id="gallery" className="photos" aria-label="Gallery">
           {[0, 1].map((r) => (
             <div key={r}>{PHOTOS.filter((p) => p.row === r).map((p) => (
               <figure key={p.src} style={{ flexGrow: p.ar }}><img src={p.src} alt={p.cap} loading="lazy" style={{ aspectRatio: p.ar }} /><figcaption>{p.cap}</figcaption></figure>
             ))}</div>
-          ))}
-        </section>
-
-        <section id="writing" className="text">
-          <h2>Writing</h2>
-          {ESSAYS.map((e) => (
-            <article className="row" key={e.id}><div className="dim">{e.year}</div><div><h3>{e.href ? <Out href={e.href}>{e.title}</Out> : e.title}</h3><p>{e.summary}</p></div></article>
           ))}
         </section>
 
