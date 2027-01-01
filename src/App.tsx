@@ -122,7 +122,7 @@ export default function App() {
       </nav>
 
       <header className="hero" id="top">
-        <LoopVideo name="arms" eager />
+        <LoopVideo name="world" eager />
         <div><h1>{DATA.name}</h1><p>{DATA.shortBio}</p></div>
       </header>
 
