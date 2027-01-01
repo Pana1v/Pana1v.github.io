@@ -3,6 +3,7 @@ export interface Experience {
   role: string;
   period: string;
   current?: boolean;
+  summary?: string;
   description: string;
 }
 
@@ -120,18 +121,21 @@ export const DATA: DataStructure = {
       role: "Robotics Engineer Level II",
       period: "Jan 2026 — May 2026",
       current: true,
+      summary: "GPU-accelerated mapping and navigation for greenhouse robots: under 40% CPU on a Jetson Orin, point clouds processed in 40 ms.",
       description: "Architecting a GPU-accelerated SLAM and navigation stack integrating Nav2 with SOTA mapping techniques, consuming <40% CPU on Jetson Orin. Automated per-robot extrinsic calibration (LiDAR-to-IMU, LiDAR-to-LiDAR). Setting up CI/CD pipelines with parameter snapshots in rosbags. Built a CUDA-accelerated pointcloud processing and deskewing node, cutting pipeline latency to 40ms."
     },
     {
       company: "10xConstruction.ai",
       role: "Robotics Software Apprentice",
       period: "Jul 2025 — Jan 2026",
+      summary: "Localization and motion control for construction robots, plus a live telemetry viewer that cut peak CPU from 120% to 26%.",
       description: "Developed a swerve-drive motion model for the Nav2 MPPI Controller with steering-angle and speed limits for constrained-space navigation. Built ambiguity detection and ROI auto-initialization via genetic algorithm optimization to solve the kidnapped robot problem. Engineered a multi-modal EKF sensor fusion pipeline with 3D ICP for stable high-frequency localization. Created Lichtblick, a TypeScript/ROS2 visualization stack that cut peak compute from 120% to 26% vs Foxglove, with pose recovery and MoveIt2 support for browser/Android. Implemented real-time collision monitoring with <100ms latency using Behavior Trees and tuned MPPI parameters for narrow passage navigation. Owned the full 2D LiDAR pipeline from driver integration to filtering, processing, and planner-level usage."
     },
     {
       company: "Addverb Technologies",
       role: "Mobile Robotics Intern",
       period: "May 2024 — Aug 2024",
+      summary: "Mapping and localization for mobile robots, using 2D LiDAR and low-cost cameras.",
       description: "Developed and tested localization and mapping algorithms for AMRs using 2D LiDAR, Intel RealSense, and monocular cameras in dynamic industrial environments. Implemented FLIRT and FALKO feature detection for robust LiDAR feature extraction and SLAM registration. Built graph optimization techniques with the IRIS LaMa framework for scalable localization accuracy."
     }
   ],
@@ -159,6 +163,35 @@ export const DATA: DataStructure = {
       year: "2025 — 2026",
       tags: ["HaMeR", "WiLoR", "MANO", "FoundationStereo", "Prelabelling"],
       status: "Freelance",
+    },
+    {
+      id: "intrinsic-ai",
+      n: "11",
+      title: "Intrinsic AI for Industry Challenge",
+      subtitle: "Cable insertion with a robot arm",
+      description: "Entered solo one week before the qualification deadline and benchmarked several policy and perception stacks. A ground-truth policy scored 285 of 300 and an OpenCV blob-clustering baseline 130 of 300. Also trained ResNet18 and U-Net perception models conditioned on tool pose, port identity and board pose, and tried Action Chunking Transformers and SmolVLA-style policies on limited data, documenting how they fail in scenes with several network cards.",
+      year: "2026",
+      tags: ["OpenCV", "ResNet18", "U-Net", "ACT", "SmolVLA"],
+      image: "/writing/intrinsic-challenge-views.png",
+      motion: "/writing/intrinsic-challenge-debug.png"
+    },
+    {
+      id: "video-to-data",
+      n: "12",
+      title: "NVIDIA Video to Data Challenge",
+      subtitle: "Egocentric pipeline track",
+      description: "Built the whole pipeline for 20 egocentric videos: object reconstruction, pose and hand tracking, FlashCHORD policy training and Kaggle submissions. Over 23 submissions, policy AUC rose from 0.212 to 0.341, success from 0.05 to 0.20, and RPE fell from 20.1 to 12.6 cm. Object meshes improved from 0.583 to 0.370 CD-O using stereo depth, SAM 3.1 masks, SAM 3D Objects and render-and-compare tracking. Runs in rootless Podman, with FoundationPose fitted into 8 GB of GPU memory.",
+      year: "2026",
+      tags: ["FoundationPose", "FastFoundationStereo", "SAM 3.1", "FlashCHORD", "Podman"]
+    },
+    {
+      id: "fft-localization",
+      n: "10",
+      title: "FFT Global Localization",
+      subtitle: "Recovering a lost robot on a 2 km greenhouse map",
+      description: "Developed 3D LiDAR global localization on CUDA and cuFFT, combined with visual place recognition, for greenhouse robots at Eternal.ag. It recovers the robot's pose in under 0.1 s across a 2 km greenhouse map.",
+      year: "2026",
+      tags: ["CUDA", "cuFFT", "3D LiDAR", "Place Recognition"]
     },
     {
       id: "leap",
@@ -252,13 +285,12 @@ export const DATA: DataStructure = {
     }
   ],
   skills: {
-    "Systems": ["C/C++", "Python", "Bash", "ROS 2 Humble", "Nav2", "CMake", "Colcon", "Docker", "Linux", "Git", "CI/CD"],
-    "Autonomy": ["SLAM", "Localization (AMCL)", "Path Planning", "Sensor Fusion (EKF)", "Custom Motion Models", "MPPI"],
-    "Perception": ["OpenCV", "YOLO v9/v11", "DeepSort", "U-Net", "OCR", "PyTorch", "GNN (GAT)"],
-    "Simulation": ["Gazebo", "RViz2", "Foxglove", "NVIDIA Isaac Sim"],
-    "Embedded": ["micro-ROS", "ESP32", "Raspberry Pi", "PCB Design (KiCAD)"],
-    "Web": ["TypeScript", "Node.js", "WebSockets"],
-    "Engineering": ["GTest", "PyTest", "GitHub Actions", "GitLab CI", "Agile/Scrum", "Asana", "Confluence"]
+    "Languages": ["C/C++", "Python", "Bash", "TypeScript"],
+    "Robot learning": ["Pi0/Pi0.5", "OpenPI", "DoRA", "LoRA", "LIBERO", "ACT"],
+    "Vision and ML": ["PyTorch", "JAX/Flax", "OpenCV", "FoundationPose", "SAM 3.1", "FastFoundationStereo", "HaMeR", "WiLoR"],
+    "Robotics": ["ROS 2", "Nav2", "SLAM", "3D global localization", "Behavior Trees", "MPPI", "Wheel and IMU fusion"],
+    "Simulation": ["Isaac Sim", "Gazebo", "RViz2", "Foxglove/Lichtblick"],
+    "Systems": ["CUDA", "Jetson Orin", "Docker", "Podman", "Linux", "ESP32", "KiCAD", "GitHub Actions", "GTest", "PyTest"]
   },
   myProjects: [
     {
@@ -285,7 +317,7 @@ export const DATA: DataStructure = {
       link: "https://github.com/facontidavide/PlotJuggler"
     },
     {
-      title: "AutonomousVehicleControlBeginnersGuide",
+      title: "Autonomous Vehicle Control Beginners Guide",
       description: "Contributing to and maintaining educational resources for autonomous systems algorithms: path planning, SLAM, and localization.",
       link: "https://github.com/ShisatoYano/AutonomousVehicleControlBeginnersGuide"
     }

@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Loop studio: robot meshes are rebuilt by render/bake_models.py, not stored here
+render/models/*
+!render/models/LICENSES.md
+render/__pycache__/
+*.part.mp4

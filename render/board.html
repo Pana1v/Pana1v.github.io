@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Scene board</title>
+<style>body{margin:0;height:100vh;display:grid;grid-template-columns:200px 1fr;background:#000;color:#fff;font:16px/1.5 system-ui}nav{border-right:1px solid #333;padding:12px 0;overflow:auto}button{display:block;width:100%;text-align:left;padding:6px 16px;background:none;border:0;color:#bbb;font:inherit;cursor:pointer}button:hover{color:#fff}button[aria-current=true]{background:#fff;color:#000}iframe{border:0;width:100%;height:100%}</style>
+<nav id="n" aria-label="Scenes"></nav><iframe id="f" title="Scene"></iframe>
+<script type="module">
+const wide = { arms: [1.6, 1], fft: [3.4, 1] }, names = Object.keys(import.meta.glob('./scenes/*.ts')).map((p) => p.slice(9, -3));
+const n = document.getElementById('n'), f = document.getElementById('f');
+const show = (s) => { const [a, b] = wide[s] ?? [1, 1], k = Math.min(f.clientWidth / a, f.clientHeight / b); f.src = `index.html?scene=${s}&play=1&w=${Math.round(a * k)}&h=${Math.round(b * k)}`; location.hash = s; for (const e of n.children) e.setAttribute('aria-current', e.textContent === s); };
+for (const s of names) { const b = document.createElement('button'); b.textContent = s; b.onclick = () => show(s); n.append(b); }
+show(names.includes(location.hash.slice(1)) ? location.hash.slice(1) : names[0]);
+</script></html>

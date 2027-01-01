@@ -1,4 +1,4 @@
-import { DATA } from '../data';
+import { DATA } from './data';
 
 export type Kind = 'build' | 'essay' | 'paper' | 'tool' | 'competition';
 
@@ -28,7 +28,7 @@ export interface Entry {
 
 interface Meta {
   kinds: Kind[];
-  // ASCII field shape shown while the row is hovered
+  // which video in public/loops stands for this entry
   shape: string;
   facts: string[];
   summary?: string;
@@ -36,7 +36,7 @@ interface Meta {
   lesson?: string;
 }
 
-// Presentation-only fields the field layout needs on top of src/data.ts.
+// Presentation-only fields the page needs on top of src/data.ts.
 // Keyed by data id so the Dashboard's save path keeps working untouched.
 const META: Record<string, Meta> = {
   'deskew-lidar': {
@@ -55,51 +55,73 @@ const META: Record<string, Meta> = {
     summary: 'A living field guide: kinematics, SLAM, controls, perception.',
     body: 'Notes I keep adding to as I learn. Written as the reference I wanted when I started: derivations kept, shortcuts flagged, and each section standing on its own.',
   },
+  'intrinsic-ai': {
+    kinds: ['competition'], shape: 'plug',
+    facts: ['Ground-truth policy: 285 of 300', 'OpenCV baseline: 130 of 300', 'Started one week before the deadline'],
+    summary: 'A robot arm that finds the right port and plugs the cable in. Built solo in one week.',
+  },
+  'video-to-data': {
+    kinds: ['competition'], shape: 'recon',
+    facts: ['Policy AUC 0.212 to 0.341', 'Mesh error down 37%', '23 Kaggle submissions'],
+    summary: 'Turns first-person video into 3D objects, hand motion and a trained robot policy. Score up 61%.',
+  },
   'egocentric-pipeline': {
-    kinds: ['build'], shape: 'demo',
+    kinds: ['build'], shape: 'ego',
     facts: ['Dec 2025 - Jan 2026', '$0.30 per video hour, hand tracking', 'Prelabelling $7.00 to $0.80 per hour'],
-    summary: 'First-person video to annotated sequences: depth, hand pose, automated prelabelling.',
+    summary: 'Turns long first-person videos into depth, hand pose and labels. Cut labelling from $7.00 to $0.80 per video hour.',
+  },
+  'fft-localization': {
+    kinds: ['build'], shape: 'fft',
+    facts: ['Pose in under 0.1 s', '2 km greenhouse map', 'CUDA and cuFFT'],
+    summary: 'Finds a lost robot on a 2 km greenhouse map in under 0.1 seconds.',
   },
   'leap': {
     kinds: ['paper'], shape: 'graph',
     facts: ['17.5x speedup at N=200', '0.06% worst-case gap', 'O(N²) to O(Nk) variables'],
     lesson: 'The curriculum schedule mattered more than the architecture. I spent too long tuning GAT depth and not enough on how examples were ordered.',
+    summary: 'Plans pick-and-place order 17.5 times faster, at most 0.06% off the best answer.',
   },
   'barn-challenge': {
     kinds: ['competition', 'build'], shape: 'plan',
     facts: ['0.3682 / 0.5 score', '76% goal reach, zero-shot', '300 Gazebo courses'],
+    summary: 'Drives through unknown obstacle courses with no map. Highest score by an Indian team.',
   },
   'openpi-dora': {
     kinds: ['build'], shape: 'net',
     facts: ['92.0% vs 91.4% at rank 8', 'Wins 3 of 4 LIBERO suites', 'openpi left untouched'],
+    summary: 'Fine-tuned an AI model (Pi0.5) that controls a robot arm. DoRA reached 92.0% success, LoRA 91.4%.',
   },
   'go-slam': {
     kinds: ['build'], shape: 'map',
     facts: ['GICP + pose graph', 'Custom LM solvers', 'Benchmarked on KITTI'],
+    summary: 'A complete LiDAR mapping system written from scratch, including its own solvers.',
   },
   'autonomous-nav-slam': {
     kinds: ['build'], shape: 'ekf',
     facts: ['micro-ROS on ESP32', 'EKF wheel + IMU fusion', 'Parametric URDF/Xacro'],
-    summary: 'A differential-drive AMR built from URDF to hardware interface, as a thesis.',
     lesson: 'I should have written the hardware interface against a simulated encoder first. Debugging timing on real silicon cost weeks I did not have.',
+    summary: 'Designed and built a self-driving robot, from simulation model to motor control.',
   },
   'abu-robocon': {
     kinds: ['competition', 'build'], shape: 'bot',
     facts: ['National Finals', 'Highest IIT score, 2024', 'Led 60+ students'],
-    summary: 'Captained IIT Patna to the National Finals; built the boards and the vision stack.',
     lesson: 'We froze the mechanical design too late. Every electronics revision after that was reactive.',
+    summary: 'Captained 60+ students to the highest score of any IIT in 2024.',
   },
   'flipkart-grid': {
     kinds: ['competition'], shape: 'vision',
     facts: ['YOLOv11 / v9 freshness', 'U-Net segmentation', 'CNN OCR'],
+    summary: 'A camera system that reads product labels and judges how fresh produce is.',
   },
   'rigbetel-inter-iit': {
     kinds: ['competition'], shape: 'swarm',
     facts: ['TurtleBot3, ROS 2 Humble', 'Multi-robot mapping', 'No-prep challenge'],
+    summary: 'Several robots mapping and locating themselves together, in simulation.',
   },
   'polka': {
     kinds: ['tool'], shape: 'cloud',
     facts: ['C++ / PCL / CUDA', 'IMU deskewing', 'Humble and Jazzy'],
+    summary: 'Merges several LiDARs into one clean point cloud in 35 to 45 ms. Open source.',
   },
 };
 
@@ -134,7 +156,7 @@ const tools: Entry[] = DATA.myProjects.map(t => {
   const m = meta(id, { kinds: ['tool'], shape: 'cloud', facts: [] });
   return {
     id, kinds: m.kinds, shape: m.shape, year: 'Ongoing', title: t.title,
-    summary: t.tagline, facts: [t.stars, ...m.facts].slice(0, 3), body: t.description, lesson: m.lesson,
+    summary: m.summary ?? t.tagline, facts: [t.stars, ...m.facts].slice(0, 3), body: t.description, lesson: m.lesson,
     tags: t.stack, repo: t.link,
     image: t.image, motion: t.motion, more: t.more,
   };
