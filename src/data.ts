@@ -312,6 +312,11 @@ export const DATA: DataStructure = {
       link: "https://github.com/polka-ros/polka"
     },
     {
+      title: "Nav2 (Navigation2)",
+      description: "Co-wrote a merged fix for the MPPI controller that blocks kinematic limit changes while a speed limit is active. Also built an OpenStreetMap graph loader for the route server and trajectory visualization for MPPI.",
+      link: "https://github.com/ros-navigation/navigation2/pull/5832"
+    },
+    {
       title: "PlotJuggler",
       description: "Three merged fixes: layouts now load and save as UTF-8, keep their color maps, and reset to the default curve style correctly.",
       link: "https://github.com/PlotJuggler/PlotJuggler/pulls?q=is%3Apr+author%3APana1v+is%3Amerged"
@@ -320,11 +325,6 @@ export const DATA: DataStructure = {
       title: "Autonomous Vehicle Control Beginners Guide",
       description: "Two merged additions: a gradient descent path planner with a vehicle simulation, and a potential field map.",
       link: "https://github.com/ShisatoYano/AutonomousVehicleControlBeginnersGuide/pulls?q=is%3Apr+author%3APana1v+is%3Amerged"
-    },
-    {
-      title: "Nav2 (Navigation2)",
-      description: "An OpenStreetMap graph loader for the route server. The pull request is open, not merged.",
-      link: "https://github.com/ros-navigation/navigation2/pull/6219"
     },
     {
       title: "ORB-SLAM3 ROS 2 Docker",
