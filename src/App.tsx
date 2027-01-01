@@ -115,7 +115,9 @@ export default function App() {
     <>
       <nav className="nav" aria-label="Sections">
         <a href="#top">Panav</a>
-        {NAV.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
+        <a className="hot" href={DATA.contact.handbook} target="_blank" rel="noopener">Handbook</a>
+        <a className="hot" href="https://pana1v.substack.com" target="_blank" rel="noopener">Blog</a>
+        {NAV.filter(([id]) => id !== 'writing').map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
         <button onClick={() => setPal(true)}>Search</button>
       </nav>
 
