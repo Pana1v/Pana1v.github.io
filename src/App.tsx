@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, type ReactNode } from 'react';
 import { DATA } from './data';
 import { INDEX, KINDS, type Entry } from './entries';
+import { Activity } from './Activity';
 import { LoopVideo } from './LoopVideo';
 import { CommandPalette, type PaletteItem } from './components/CommandPalette';
 import { Dashboard } from './components/Dashboard';
@@ -168,6 +169,7 @@ export default function App() {
           <h2>Education</h2>
           <Jobs items={DATA.education.map((x) => ({ role: x.degree, org: x.institution, period: x.period, note: x.description }))} />
           <h2>Open source</h2>
+          <Activity />
           {DATA.contributions.map((u) => <article className="row" key={u.title}><h3><Out href={u.link}>{u.title}</Out></h3><p>{u.description}</p></article>)}
           {/* Toolkit is hidden for now (Panav, Jan 2027). The list lives in DATA.skills.
           <h2>Toolkit</h2>
