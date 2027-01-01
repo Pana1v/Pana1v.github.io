@@ -144,7 +144,7 @@ export const DATA: DataStructure = {
       institution: "Indian Institute of Technology (IIT), Patna",
       degree: "B.Tech in Electrical and Electronics Engineering",
       period: "2021 — 2025",
-      description: "Specialized in Robotics and AI. Gold Medalist at Inter IIT Tech 12.0. Captain of Robocon team, highest IIT score at ABU Robocon 2024. Founded and led IIT Patna's Rover Team for IRoC-U 2024."
+      description: "Specialized in Robotics and AI. Gold Medalist at Inter IIT Tech 12.0, and Inter IIT Tech lead for IIT Patna at 13.0. Captain of Robocon team, highest IIT score at ABU Robocon 2024. Founded and led IIT Patna's Rover Team for IRoC-U 2024."
     },
     {
       institution: "Clarence High School, Bangalore",
@@ -272,6 +272,16 @@ export const DATA: DataStructure = {
       description: "Utilized Mistral LLM, GPT-2, Gemini, and PyTorch for product text extraction and image processing. Trained YOLOv11/v9 models with OpenCV to assess freshness indices of consumables. Implemented U-Net for segmentation and CNN for OCR.",
       year: "2024",
       tags: ["YOLO", "PyTorch", "U-Net"],
+      status: "Completed"
+    },
+    {
+      id: "lunar-minerals",
+      n: "10",
+      title: "Lunar Mineral Mapping",
+      subtitle: "Inter IIT Tech 13.0, IIT Bombay",
+      description: "Lunar spectrometry with data from Chandrayaan-2. Diffusion models turn the spectrometer's readings into maps of the minerals on the Moon. Built for Inter IIT Tech 13.0 at IIT Bombay, where I was the Inter IIT Tech lead for IIT Patna.",
+      year: "2024",
+      tags: ["Chandrayaan-2", "Diffusion Models", "Spectrometry"],
       status: "Completed"
     },
     {

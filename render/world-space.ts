@@ -19,7 +19,7 @@ const CRATERS = [ // latitude, longitude, width in km, 1 for a dark floor
 const RAYS = [[0, 16, 1, 1.15], [1, 13, 0.75, 0.34], [2, 10, 0.7, 0.2], [3, 9, 0.8, 0.16], [21, 7, 0.7, 0.17]]; // crater number, streaks, strength, reach in radians
 
 const lattice = (x: number, y: number, z: number) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const noise = (p: ArrayLike<number>, f: number) => { // smooth, -1..1
+export const noise = (p: ArrayLike<number>, f: number) => { // smooth, -1..1
   const s = (k: number) => { const q = p[k] * f + 64, i = floor(q), t = q - i; return [i, t * t * (3 - 2 * t)]; }, [x, a] = s(0), [y, b] = s(1), [z, c] = s(2), e = (i: number, j: number) => lerp(lattice(x + i, y + j, z), lattice(x + i, y + j, z + 1), c);
   return 2 * lerp(lerp(e(0, 0), e(1, 0), a), lerp(e(0, 1), e(1, 1), a), b) - 1;
 };
@@ -71,7 +71,7 @@ const wing = (side: number, from: number, panels: number, w: number, l: number, 
   for (let p = 0; p < panels; p++) { const y = side * (from + 0.012 + (p + 0.5) * (l + 0.007)); out.push(box(0, y, 0, w, l, 0.004, 0.62)); for (const z of [-1, 1]) for (let i = 0; i < cells; i++) for (let j = 0; j < 3; j++) out.push(box(((i + 0.5) / cells - 0.5) * w * 0.95, y + ((j + 0.5) / 3 - 0.5) * l * 0.93, z * 0.0023, (w / cells) * 0.82, l * 0.27, 0.0014, z > 0 ? 0.24 : 0.5)); if (p) for (const s of [-1, 1]) out.push(box(s * w * 0.33, side * (from + 0.0085 + p * (l + 0.007)), 0, 0.01, 0.01, 0.007, 0.9)); }
   return out;
 };
-const orbiter = () => fuse([ // one wing, a dish on a boom, instruments on the side that faces the ground
+export const orbiter = () => fuse([ // one wing, a dish on a boom, instruments on the side that faces the ground
   box(0, 0, 0, 0.13, 0.1, 0.115, 0.8), ...[-1, 1].flatMap((s) => [box(s * 0.0655, 0, 0.005, 0.002, 0.082, 0.085, 0.45), box(0, s * 0.0505, 0.012, 0.075, 0.002, 0.06, 0.95), box(s * 0.045, 0.0515, -0.035, 0.018, 0.004, 0.018, 0.25), box(s * 0.045, -0.0515, -0.035, 0.018, 0.004, 0.018, 0.25)]), ...range(4, (i) => box(i & 1 ? 0.064 : -0.064, i & 2 ? 0.049 : -0.049, 0, 0.006, 0.006, 0.12, 0.55)),
   box(0, 0, -0.061, 0.145, 0.112, 0.007, 0.5), // instrument deck
   rod([0.04, -0.022, -0.064], [0.04, -0.022, -0.118], 0.019, 0.9, 0.0165), rod([0.04, -0.022, -0.115], [0.04, -0.022, -0.1195], 0.0155, 0.05), rod([0.04, -0.022, -0.084], [0.04, -0.022, -0.09], 0.0215, 0.4), // high resolution camera

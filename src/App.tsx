@@ -21,7 +21,7 @@ const NAV: [string, string][] = [['projects', 'Projects'], ['writing', 'Writing'
 const GROUPS: [string, string[]][] = [
   ['Navigation and mapping', ['fft-localization', 'polka', 'go-slam', 'barn-challenge']],
   ['Robot learning', ['intrinsic-ai', 'openpi-dora', 'leap']],
-  ['Vision and data', ['video-to-data', 'egocentric-pipeline', 'flipkart-grid']],
+  ['Vision and data', ['video-to-data', 'egocentric-pipeline', 'lunar-minerals', 'flipkart-grid']],
   ['Robots and competitions', ['abu-robocon', 'autonomous-nav-slam', 'rigbetel-inter-iit']],
 ];
 const PROJECTS = INDEX.filter((e) => !e.kinds.includes('essay'));

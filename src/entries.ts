@@ -113,6 +113,11 @@ const META: Record<string, Meta> = {
     facts: ['YOLOv11 / v9 freshness', 'U-Net segmentation', 'CNN OCR'],
     summary: 'Scans groceries, reads their labels, estimates how long perishables will last, and has a language model write it up.',
   },
+  'lunar-minerals': {
+    kinds: ['competition'], shape: 'lunar',
+    facts: ['Chandrayaan-2 data', 'Diffusion models', 'Inter IIT Tech 13.0, IIT Bombay'],
+    summary: 'Maps the minerals on the Moon from Chandrayaan-2 spectrometer data, using diffusion models.',
+  },
   'rigbetel-inter-iit': {
     kinds: ['competition'], shape: 'swarm',
     facts: ['TurtleBot3, ROS 2 Humble', 'Multi-robot mapping', 'No-prep challenge'],
