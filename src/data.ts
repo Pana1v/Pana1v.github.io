@@ -98,7 +98,7 @@ export const DATA: DataStructure = {
   title: "Robotics Software Engineer",
   dateline: "Bangalore, Spring 2026",
   coords: "12.97° N · 77.59° E",
-  shortBio: "Paranoid robotics engineer who enjoys pushing SOTA. I write autonomy stacks for robots that make decisions in unpredictable places: warehouses, farms, construction sites.",
+  shortBio: "Paranoid robotics engineer who enjoys pushing SOTA.",
   bio: "B.Tech from IIT Patna specializing in autonomous systems, SLAM, and computer vision. Gold Medalist at Inter IIT Tech 12.0. Captain of IIT Patna's Robocon team, highest score among IITs at ABU Robocon 2024. Karnataka Rank 8 in NSTSE. Building intelligent robots that navigate the real world.",
   profilePhoto: "https://media.licdn.com/dms/image/v2/D5603AQGCl7j-Me2BgA/profile-displayphoto-scale_200_200/B56Z0jA8LaJIAY-/0/1774408947635?e=1777507200&v=beta&t=2-Qd6e8dugygWKfj6WVyRCMCeBJxM9KBzRdkbPGl77Q",
   contact: {
