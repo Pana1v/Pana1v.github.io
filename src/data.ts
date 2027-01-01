@@ -296,10 +296,10 @@ export const DATA: DataStructure = {
     {
       title: "Polka",
       tagline: "Multi-LiDAR fusion & pointcloud processing for ROS 2",
-      description: "A ROS 2 multi-LiDAR fusion node that merges heterogeneous PointCloud2 and LaserScan streams into unified outputs with a single composable pipeline. Features per-source filtering, TF2-aligned fusion, optional CUDA acceleration, and IMU-based deskewing with per-source IMU overrides for articulated platforms. Supports ROS 2 Humble and Jazzy.",
+      description: "A ROS 2 multi-LiDAR fusion node that merges heterogeneous PointCloud2 and LaserScan streams into unified outputs with a single composable pipeline. Features per-source filtering, TF2-aligned fusion, optional CUDA acceleration, and IMU-based deskewing with per-source IMU overrides for articulated platforms. Supports ROS 2 Humble, Jazzy, Kilted, Lyrical and Rolling.",
       stack: ["C++", "ROS 2", "PCL", "CUDA"],
-      stars: "\u2605 68",
-      link: "https://github.com/Pana1v/Polka",
+      stars: "\u2605 73",
+      link: "https://github.com/polka-ros/polka",
       image: "/projects/polka-scan-merge.gif",
       motion: "/projects/polka-deskew-3d.gif",
       more: ["/projects/polka-voxel.gif", "/projects/polka-self-filter.gif"]
@@ -307,19 +307,29 @@ export const DATA: DataStructure = {
   ],
   contributions: [
     {
-      title: "Nav2 (Navigation2)",
-      description: "Custom swerve drive motion model for the MPPI Controller; collision-monitor modules for the ROS 2 navigation stack.",
-      link: "https://github.com/ros-navigation/navigation2"
+      title: "Polka",
+      description: "My own LiDAR fusion package, which I maintain. It is in the official ROS package index for Humble, Jazzy, Kilted, Lyrical and Rolling.",
+      link: "https://github.com/polka-ros/polka"
     },
     {
       title: "PlotJuggler",
-      description: "Contributions to the popular time-series visualization tool for ROS: bug fixes, plugin improvements, and schema support for custom message types.",
-      link: "https://github.com/facontidavide/PlotJuggler"
+      description: "Three merged fixes: layouts now load and save as UTF-8, keep their color maps, and reset to the default curve style correctly.",
+      link: "https://github.com/PlotJuggler/PlotJuggler/pulls?q=is%3Apr+author%3APana1v+is%3Amerged"
     },
     {
       title: "Autonomous Vehicle Control Beginners Guide",
-      description: "Contributing to and maintaining educational resources for autonomous systems algorithms: path planning, SLAM, and localization.",
-      link: "https://github.com/ShisatoYano/AutonomousVehicleControlBeginnersGuide"
+      description: "Two merged additions: a gradient descent path planner with a vehicle simulation, and a potential field map.",
+      link: "https://github.com/ShisatoYano/AutonomousVehicleControlBeginnersGuide/pulls?q=is%3Apr+author%3APana1v+is%3Amerged"
+    },
+    {
+      title: "Nav2 (Navigation2)",
+      description: "An OpenStreetMap graph loader for the route server. The pull request is open, not merged.",
+      link: "https://github.com/ros-navigation/navigation2/pull/6219"
+    },
+    {
+      title: "ORB-SLAM3 ROS 2 Docker",
+      description: "Merged fix that lets its FastTrack version save and load maps the same way ORB-SLAM3 does.",
+      link: "https://github.com/suchetanrs/FastTrack/pull/1"
     }
   ],
   blogs: [

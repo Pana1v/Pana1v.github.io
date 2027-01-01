@@ -1,4 +1,4 @@
-import { abs, at, atan2, clamp, cos, ease, exp, floor, fract, hash, hypot, json, lerp, max, min, mul, PI, range, Robot, round, sin, sqrt, T, TAU, type Scene3D, type V3 } from '../kit';
+import { abs, at, atan2, clamp, cos, ease, exp, floor, fract, hash, hypot, json, lerp, min, mul, PI, range, Robot, round, sin, sqrt, T, TAU, type Scene3D, type V3 } from '../kit';
 // ICRA BARN Challenge: mapless navigation. A Jackal drives a real BARN world that tiles along y. Each frame: a real 270 degree scan, sampled
 // rollouts around the nominal plan checked against what stands and moves, and a breadcrumb memory in the odometry frame (tasty, then stale).
 interface Barn { L: number; r: number; cyl: number[][]; path: number[][] }
@@ -64,8 +64,8 @@ export default { seconds: SECONDS, limits: { solids: 2600, lines: 16000, dots: 6
 
   return (u) => {
     const [x, y, yaw] = pose(u), now = drive[floor(fract(u) * N) % N], tile = floor(u), [cx, cy] = calm(u);
-    const eye: V3 = [cx - 1.25, cy - 2.05, 1.32]; w.look(eye, [cx + 0.04, cy + 0.38, 0.1], 41); w.fog = [3.6, 8.5];
-    const dim = (px: number, py: number) => 1 - ease(3.2, 7.6, hypot(px - eye[0], py - eye[1]));
+    const eye: V3 = [cx - 1.25, cy - 2.05, 1.32]; w.look(eye, [cx + 0.04, cy + 0.38, 0.1], 41); w.fog = [3, 6.2];
+    const dim = (px: number, py: number) => 1 - ease(2.8, 6, hypot(px - eye[0], py - eye[1]));
     const ring = (px: number, py: number, z: number, q: number, width: number, a: number, step = 1, n = 20) => { for (let i = 0; i < n; i += step) { const b = (i / n) * TAU, c = ((i + 1) / n) * TAU; w.lines.add([px + q * cos(b), py + q * sin(b), z], [px + q * cos(c), py + q * sin(c), z], width, a); } };
     const moving = movers.flatMap((m) => [-1, 0, 1, 2].map((k) => ({ m, k, p: go(m, u, k) }))).filter((o) => abs(o.p[1] - y) < 9);
 
@@ -80,7 +80,7 @@ export default { seconds: SECONDS, limits: { solids: 2600, lines: 16000, dots: 6
       const a = yaw + ((b / (BEAMS - 1)) * 270 - 135) * (PI / 180), dx = cos(a), dy = sin(a); let t = reach, hit = -1;
       for (let i = 0; i < all.length; i++) { const qx = all[i][0] - ox, qy = all[i][1] - oy, m = qx * dx + qy * dy, d2 = qx * qx + qy * qy - m * m, rr = all[i][2] ** 2; if (m > 0 && d2 < rr) { const e = m - sqrt(rr - d2); if (e < t) { t = e; hit = i; } } }
       const p: V3 = [ox + dx * t, oy + dy * t, EYE], f = dim(p[0], p[1]), start: V3 = [ox + dx * 0.06, oy + dy * 0.06, EYE];
-      if (b % 6 === 0) w.lines.add(start, p, 0.9, 0.2, hit < 0 ? 0 : 0.1 * f);
+      if (b % 9 === 0) w.lines.add(start, p, 0.9, 0.2, hit < 0 ? 0 : 0.1 * f);
       if (hit >= 0) { hits[hit]++; if (last && last.i === hit) w.lines.add(last.p, p, 2.4, 0.9 * f); last = { i: hit, p }; } else last = null;
     }
 
@@ -98,7 +98,7 @@ export default { seconds: SECONDS, limits: { solids: 2600, lines: 16000, dots: 6
     }
 
     // ---- rollouts: the nominal plan plus sampled turn rates, each stopped at its first collision
-    const ut = fract(u), back = ease(back0 - 0.012, back0, ut) * (1 - ease(back1, back1 + 0.02, ut)), fan = 1 - back, STEP = 3 * DS, FAR = 35, K = 27;
+    const ut = fract(u), back = ease(back0 - 0.012, back0, ut) * (1 - ease(back1, back1 + 0.02, ut)), fan = 1 - back, STEP = 3 * DS, FAR = 35, K = 21;
     const bend = (i: number) => { const s = round(now.s) + i * 3, q = (v: number) => (now.leg === 2 ? main(v) : v < s0 ? main(v) : fork[min(v - s0, fork.length - 1)])[2]; return now.leg === 1 ? BRANCH.bend * STEP : q(s + 3) - q(s); };
     const bends = range(FAR, bend), block = near(x, y, 2.6);
     const roll1 = (k: number) => {

@@ -2,7 +2,7 @@ import { abs, at, atan2, clamp, cos, ease, exp, floor, fract, hash, hypot, lerp,
 import { inside, LIDAR, makeCar } from '../map-car';
 // GO-SLAM: the KITTI car laps a town block. Nothing of the town is ever drawn: only the points its lidar hits (every ray is cast). Above the
 // road runs the pose graph: odometry drifts, a loop closure arrives, Gauss-Newton pulls every keyframe back. Near the car, GICP matches discs.
-const SECONDS = 12, HX = 18, HY = 12, R = 7, ROAD = 4, WALK = 0.14, KEYS = 40, CLOSE = 37;
+const SECONDS = 12, HX = 15, HY = 10, R = 6, ROAD = 4, WALK = 0.14, KEYS = 40, CLOSE = 37;
 const PER = 4 * (HX - R) + 4 * (HY - R) + TAU * R;
 /** signed distance to the centre line of the road, positive outside the block */
 const off = (x: number, y: number) => { const a = abs(x) - (HX - R), b = abs(y) - (HY - R); return hypot(max(a, 0), max(b, 0)) + min(max(a, b), 0) - R; };
@@ -37,8 +37,8 @@ const OUT = 6.7, IN = 6.3, ox1 = HX + OUT, oy1 = HY + OUT, ix = HX - IN, iy = HY
 row(2 * ox1, (a, b, d, e) => [-ox1 + a, -ox1 + b, -oy1 - d, -oy1 - e], 10, 0.5); row(2 * ox1, (a, b, d, e) => [-ox1 + a, -ox1 + b, oy1 + d, oy1 + e], 20, 0.5);
 row(2 * oy1, (a, b, d, e) => [-ox1 - d, -ox1 - e, -oy1 + a, -oy1 + b], 30, 0.5); row(2 * oy1, (a, b, d, e) => [ox1 + d, ox1 + e, -oy1 + a, -oy1 + b], 40, 0.5);
 row(2 * ix, (a, b, d, e) => [-ix + a, -ix + b, -iy + d, -iy + min(e, iy)], 50, 0); row(2 * ix, (a, b, d, e) => [-ix + a, -ix + b, iy - d, iy - min(e, iy)], 60, 0);
-for (let i = 0; i < 34; i++) { // street furniture, by distance along the lap
-  const s = (i + 0.5) * (PER / 34), [x, y, a] = road(s), nx = sin(a), ny = -cos(a), put = (d: number): [number, number] => [x + nx * d, y + ny * d]; // d > 0 is the outer side
+for (let i = 0; i < 28; i++) { // street furniture, by distance along the lap
+  const s = (i + 0.5) * (PER / 28), [x, y, a] = road(s), nx = sin(a), ny = -cos(a), put = (d: number): [number, number] => [x + nx * d, y + ny * d]; // d > 0 is the outer side
   const straight = abs(off(x + cos(a) * 3, y + sin(a) * 3)) < 0.05 && abs(off(x - cos(a) * 3, y - sin(a) * 3)) < 0.05;
   if (i % 3 === 0) { const [p, q] = put(ROAD + 1.1), h = lerp(2.3, 3, hash(i, 1)); rods.push({ x: p, y: q, r: 0.15, z0: 0, z1: h + 0.6 }); for (let k = 0; k < 5; k++) balls.push({ x: p + (hash(i, 10 + k) - 0.5) * 1.7, y: q + (hash(i, 20 + k) - 0.5) * 1.7, z: h + 0.8 + hash(i, 30 + k) * 1.6, r: lerp(0.7, 1.15, hash(i, 40 + k)) }); }
   if (i % 3 === 1) { const [p, q] = put(i % 2 ? ROAD + 0.5 : -ROAD - 0.5), t = i % 2 ? -1 : 1; rods.push({ x: p, y: q, r: 0.075, z0: 0, z1: 5.4 }); rods.push({ x: p, y: q, r: 0.13, z0: 0, z1: 0.9 }); const e = [p + nx * t * 1.5, q + ny * t * 1.5]; box(min(p, e[0]) - 0.05, max(p, e[0]) + 0.05, min(q, e[1]) - 0.05, max(q, e[1]) + 0.05, 5.32, 5.42); box(e[0] - 0.3, e[0] + 0.3, e[1] - 0.3, e[1] + 0.3, 5.2, 5.34); }
@@ -49,7 +49,7 @@ for (let i = 0; i < 34; i++) { // street furniture, by distance along the lap
 // ---- lidar -----------------------------------------------------------------------------------------
 // HDL-64E beam angles (64 lasers, -24.3 to +2 degrees), plus 30 wider ones above so that the upper floors exist at all
 const BEAMS = [...range(32, (i) => -24.33 + i * 0.5), ...range(32, (i) => -8.33 + i * 0.333), ...range(30, (i) => 2.8 + i * 0.8)].map((d) => Math.tan((d * PI) / 180)), REACH = 42;
-const RINGS = [0, 4, 9, 14, 19, 24, 30, 36].map((i) => BEAMS[i]);
+const RINGS = [0, 14, 28].map((i) => BEAMS[i]);
 const GROUND = 0, KERB = 1, FACE = 2, LEAF = 3, AUTO = 4, POLE = 5;
 type Hit = (beam: number, x: number, y: number, z: number, nx: number, ny: number, nz: number, kind: number) => void;
 /** every beam at one azimuth, against everything */
@@ -116,16 +116,17 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
   const pose = (u: number): Pose => { const k = floor(u), f = (u - k) * N, i = floor(f), a = track[i % N], b = track[(i + 1) % N], t = f - i; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2] + (i + 1 >= N ? TAU : 0), t) + k * TAU]; };
   const sensor = (p: Pose): V3 => [p[0] + cos(p[2]) * LIDAR[0], p[1] + sin(p[2]) * LIDAR[0], LIDAR[2]];
 
-  // ---- the map: a whole lap of scans, one point kept per 28 cm voxel. Points never move: each has the moment it is first hit in a lap and how long it stays in sight
-  const SCANS = 150, CELL = 0.28, seen = new Map<number, { p: number[]; at: number[] }>();
+  // ---- the map: a whole lap of scans, one point kept per 43 cm voxel. Points never move: each has the moment it is first hit in a lap and how long it stays in sight
+  const SCANS = 150, CELL = 0.43, seen = new Map<number, { p: number[]; at: number[] }>();
   for (let s = 0; s < SCANS; s++) { const c = sensor(pose(s / SCANS)), start = hash(s, 2); for (let a = 0; a < 300; a++) cast(...c, ((a + start) / 300) * TAU, s, BEAMS, (_, x, y, z, _x, _y, _z, kind) => {
     const key = (round(x / CELL) + 400) * 800 * 100 + (round(y / CELL) + 400) * 100 + round(z / CELL) + 2, v = seen.get(key); if (!v) seen.set(key, { p: [x, y, z, kind], at: [s] }); else if (v.at.at(-1) !== s) v.at.push(s);
   }); }
   const cloud = new Float32Array(seen.size * 6); let n = 0;
-  for (const { p, at: hits } of seen.values()) { // first hit after the longest time out of sight
+  for (const { p, at: hits } of seen.values()) { // first hit after the longest time out of sight; the road keeps one point in three
+    if (p[3] === GROUND && hash(p[0] * 7, p[1] * 3) < 0.66) continue;
     let best = -1, t = hits[0], until = 0; hits.forEach((h, i) => { const q = (h - hits[(i || hits.length) - 1] + SCANS) % SCANS || SCANS; if (q > best) { best = q; t = h; until = hits[(i || hits.length) - 1]; } }); cloud.set([...p, (t + hash(n, 3)) / SCANS, ((until - t + SCANS) % SCANS) / SCANS], n++ * 6);
   }
-  const weight = [0.34, 0.9, 0.85, 0.62, 1.1, 1]; // ground is quiet, cars and edges are loud
+  const weight = [0.24, 0.66, 0.62, 0.42, 0.9, 0.8]; // ground is quiet, cars and edges are loud
 
   // ---- pose graph: true relative motion plus a small steady heading and scale error, closed at keyframe 37
   const truth = range(KEYS + 1, (i) => pose(i / KEYS)), step = range(KEYS, (i) => { const r = relative(truth[i], truth[i + 1]); return [r[0] * 1.012, r[1] + (hash(i, 7) - 0.5) * 0.1, r[2] + 0.0062 + (hash(i, 8) - 0.5) * 0.008]; });
@@ -136,10 +137,10 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
   const left = max(...frames[16].map((p, i) => hypot(p[0] - truth[i][0], p[1] - truth[i][1]))), gone = hypot(drift[CLOSE][0] - truth[CLOSE][0], drift[CLOSE][1] - truth[CLOSE][1]);
   if (left > gone * 0.5 || gone < 2 || n > 170000) console.warn(`map: ${n} points, drift ${gone.toFixed(2)} m, after closure ${left.toFixed(2)} m`); // self-check, film.py prints it
 
-  // ---- GICP: matched surface patches for 16 registrations a lap
-  const SETS = 16, patches = range(SETS, (e) => {
+  // ---- GICP: matched surface patches for 10 registrations a lap
+  const SETS = 10, patches = range(SETS, (e) => {
     const p = pose((e + 0.5) / SETS), c = sensor(p), got: number[][] = [];
-    for (let a = 0; a < 56; a++) cast(...c, ((a + 0.37) / 56) * TAU, e + 500, BEAMS.filter((_, i) => i % 5 === 1), (_, x, y, z, nx, ny, nz, kind) => { const d = hypot(x - c[0], y - c[1]); if (kind !== LEAF && kind !== POLE && d < 10.5 && !got.some((g) => hypot(g[0] - x, g[1] - y, g[2] - z) < 1.3)) got.push([x, y, z, nx, ny, nz]); });
+    for (let a = 0; a < 56; a++) cast(...c, ((a + 0.37) / 56) * TAU, e + 500, BEAMS.filter((_, i) => i % 5 === 1), (_, x, y, z, nx, ny, nz, kind) => { const d = hypot(x - c[0], y - c[1]); if (kind !== LEAF && kind !== POLE && d < 8 && !got.some((g) => hypot(g[0] - x, g[1] - y, g[2] - z) < 2.3)) got.push([x, y, z, nx, ny, nz]); });
     return { p, got };
   });
 
@@ -148,19 +149,19 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
     // camera: front three-quarter from outside the block, so the mapped street opens behind the car; it rises to show the whole graph close
     let yaw = 0, m = 0; for (let k = -6; k <= 6; k++) { const g = exp(-k * k / 18); yaw += g * pose(u + k * 0.012)[2]; m += g; } yaw /= m;
     const lift = pulse2(u), go = [lerp(p[0], 0, lift), lerp(p[1], 0, lift), lerp(1.15, 0.5, lift)] as V3, tilt = lerp(0.45, 0.78, lift);
-    w.orbit(go, lerp(9, 57, lift), yaw - 0.62, tilt, 42); w.fog = [60, 90];
-    const cam = w.camera.position, far = lerp(34, 90, lift), fade = (x: number, y: number, z: number) => { const d = hypot(x - cam.x, y - cam.y, z - cam.z); return ease(2, 5, d) * (1 - 0.95 * ease(far * 0.22, far * 0.85, d)); };
+    w.orbit(go, lerp(8.2, 48, lift), yaw - 0.62, tilt, 42); w.fog = [60, 90];
+    const cam = w.camera.position, far = lerp(22, 94, lift), fade = (x: number, y: number, z: number) => { const d = hypot(x - cam.x, y - cam.y, z - cam.z); return ease(2, 5, d) * (1 - 0.95 * ease(far * 0.2, far * 0.7, d)); };
 
     // ---- persistent map
     for (let i = 0; i < n; i++) {
       const o = i * 6, age = fract(u - cloud[o + 4]), x = cloud[o], y = cloud[o + 1], z = cloud[o + 2], k = cloud[o + 3];
       const held = lerp(0.62, 0.06, ease(min(cloud[o + 5], 0.4), 0.96, age)), a = weight[k] * lerp(0.06, held + 0.5 * (1 - ease(0.02, 0.09, age)), ease(0, 0.012, age)); // lights up, holds while in sight, dims
-      w.dots.add(x, y, z, (k === LEAF ? 0.042 : 0.033) * (1 + 1.1 * lift), a * fade(x, y, z));
+      w.dots.add(x, y, z, (k === LEAF ? 0.048 : 0.038) * (1 + 1.1 * lift), a * fade(x, y, z) * (1 - 0.35 * lift));
     }
-    // ---- the scan of this instant: eight ground rings bent over what stands in the way, and one sheet of beams turning with the head
+    // ---- the scan of this instant: three ground rings bent over what stands in the way, and one sheet of beams turning with the head
     const spin = fract(u * 12) * TAU, calm = 1 - lift; if (calm > 0.01) {
       const last: (V3 | null)[] = [], from: (V3 | null)[] = []; for (let a = 0; a <= 180; a++) cast(...eyeOf, p[2] + (a / 180) * TAU, 0, RINGS, (b, x, y, z, _x, _y, _z, kind) => { const q: V3 = [x, y, z], o = last[b]; if (kind !== LEAF && o && from[b] && hypot(o[0] - x, o[1] - y, o[2] - z) < 0.7) w.lines.add(o, q, 1.1, 0.42 * calm * fade(x, y, z)); last[b] = from[b] = kind === LEAF ? null : q; });
-      cast(...eyeOf, spin, 0, BEAMS.filter((_, i) => i % 5 === 0), (_, x, y, z) => w.lines.add(at(T(eyeOf[0], eyeOf[1], eyeOf[2], 0, 0, spin), 0.12), [x, y, z], 0.9, 0.5 * calm, 0.08 * calm));
+      cast(...eyeOf, spin, 0, BEAMS.filter((_, i) => i % 8 === 0), (_, x, y, z) => w.lines.add(at(T(eyeOf[0], eyeOf[1], eyeOf[2], 0, 0, spin), 0.12), [x, y, z], 0.9, 0.5 * calm, 0.08 * calm));
     }
 
     // ---- GICP discs: the new scan slides onto the map until each pair of covariances coincides
@@ -168,7 +169,7 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
     if (show > 0.01) got.forEach((g, i) => {
       const nv = [g[3], g[4], g[5]], rad = 0.2 + 0.07 * hash(i, 4), th = 0.07 * miss, c = cos(th), s = sin(th), lx = g[0] - q[0], ly = g[1] - q[1], sx = q[0] + c * lx - s * ly + 0.55 * miss * cos(q[2] + 0.5), sy = q[1] + s * lx + c * ly + 0.55 * miss * sin(q[2] + 0.5), sz = g[2] + 0.3 * miss, a = show * fade(g[0], g[1], g[2]);
       if (a < 0.05) return; const disc = (x: number, y: number, z: number, k: number, tone: number) => w.cyl.add(between([x - nv[0] * 0.012, y - nv[1] * 0.012, z - nv[2] * 0.012], [x + nv[0] * 0.012, y + nv[1] * 0.012, z + nv[2] * 0.012], rad * k * show), tone);
-      disc(g[0], g[1], g[2], 1, 0.3); disc(sx + nv[0] * 0.03, sy + nv[1] * 0.03, sz + nv[2] * 0.03, 0.62, 1.15); w.lines.add([g[0], g[1], g[2]], [sx, sy, sz], 1.6, 0.9 * a); w.lines.add([sx, sy, sz], [sx + nv[0] * 0.3, sy + nv[1] * 0.3, sz + nv[2] * 0.3], 1, 0.6 * a);
+      disc(g[0], g[1], g[2], 1, 0.3); disc(sx + nv[0] * 0.03, sy + nv[1] * 0.03, sz + nv[2] * 0.03, 0.62, 1.15); w.lines.add([g[0], g[1], g[2]], [sx, sy, sz], 1.6, 0.9 * a); 
     });
 
     // ---- pose graph, floating above the road: this lap's, and last lap's while it fades
@@ -177,10 +178,10 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
       const X = range(KEYS + 1, (i) => (i <= KEYS && i / KEYS <= now ? graph(now, min(i, KEYS)) : null)), up = (v: Pose): V3 => [v[0], v[1], Z];
       X.forEach((v, i) => {
         if (!v || i === KEYS) return; const c = up(v), g = a * ease(0, 0.01, now - i / KEYS) * max(fade(...c), lift), grow = (i ? g : a) * big, half = [0.3, 0.17], m4 = T(c[0], c[1], c[2], 0, 0, v[2]); if (g < 0.02) return;
-        w.ball.add(T(...c, 0, 0, 0, 0.11 * grow), 1.3); const pts = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([s, r]) => at(m4, 0.42 * big, s * half[0] * big, r * half[1] * big)); w.lines.path(pts, 1.2, 0.8 * g, true); pts.forEach((r) => w.lines.add(c, r, 1, 0.6 * g)); // keyframe camera
-        const settled = ease(0.945, 0.985, now), sig = lerp(0.18 + i * 0.03, 0.24, settled); w.lines.path(range(20, (k) => at(m4, sig * 0.6 * cos((k / 20) * TAU), sig * 1.25 * sin((k / 20) * TAU))), 1, 0.5 * g, true); // growing covariance
-        const b = truth[i]; w.lines.add(c, [b[0], b[1], 0.03], 0.9, 0.3 * g, 0.5 * g); w.lines.path(range(12, (k): V3 => [b[0] + 0.16 * cos((k / 12) * TAU), b[1] + 0.16 * sin((k / 12) * TAU), 0.03]), 1, 0.5 * g, true);
-        const nx = X[i + 1]; if (nx) w.lines.add(c, up(nx), 2.6, 0.95 * g); const sk = X[i + 3]; if (sk && i % 2 === 0) { const d = up(sk), mid: V3 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2, Z + 0.5]; w.lines.path(range(9, (k): V3 => { const s = k / 8; return [0, 1, 2].map((r) => (1 - s) ** 2 * c[r] + 2 * s * (1 - s) * mid[r] + s * s * d[r]) as V3; }), 1, 0.35 * g); }
+        w.ball.add(T(...c, 0, 0, 0, 0.11 * grow), 1.3); const pts = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([s, r]) => at(m4, 0.42 * big, s * half[0] * big, r * half[1] * big)); w.lines.path(pts, 1.2, 0.6 * g, true); pts.forEach((r) => w.lines.add(c, r, 1, 0.35 * g)); // keyframe camera
+        const settled = ease(0.945, 0.985, now), sig = lerp(0.18 + i * 0.03, 0.24, settled); w.lines.path(range(14, (k) => at(m4, sig * 0.6 * cos((k / 14) * TAU), sig * 1.25 * sin((k / 14) * TAU))), 1, 0.35 * g, true); // growing covariance
+        const b = truth[i]; w.lines.add(c, [b[0], b[1], 0.03], 0.9, 0.3 * g, 0.5 * g);
+        const nx = X[i + 1]; if (nx) w.lines.add(c, up(nx), 2.6, 0.95 * g); const sk = X[i + 3]; if (sk && i % 3 === 0) { const d = up(sk), mid: V3 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2, Z + 0.5]; w.lines.path(range(9, (k): V3 => { const s = k / 8; return [0, 1, 2].map((r) => (1 - s) ** 2 * c[r] + 2 * s * (1 - s) * mid[r] + s * s * d[r]) as V3; }), 1, 0.35 * g); }
       });
       const from = X[CLOSE], snap = ease(0.928, 0.938, now); // loop closure: 37 recognises 0
       if (from && snap > 0) { const A = up(from), B = up(X[0]!), E: V3 = [lerp(A[0], B[0], snap), lerp(A[1], B[1], snap), Z]; lines.add(A, E, 4.5, a); lines.add(A, E, 11, 0.25 * a * (1 - ease(0.94, 0.99, now))); for (let k = 0; k < 6; k++) { const s = fract(k / 6 + now * 48); w.topDots.add(lerp(A[0], E[0], s), lerp(A[1], E[1], s), Z, 0.13 * big, a); } for (const r of [A, B]) for (const k of [0, 0.5]) { const s = fract(now * 36 + k); lines.path(range(24, (j): V3 => [r[0] + (0.3 + 1.6 * s) * cos((j / 24) * TAU), r[1] + (0.3 + 1.6 * s) * sin((j / 24) * TAU), Z]), 1.5, 0.8 * a * (1 - s), true); } }
@@ -195,4 +196,4 @@ export default { seconds: SECONDS, limits: { solids: 900, lines: 16000, dots: 12
   };
 } } satisfies Scene3D;
 /** 0..1 lift of the camera around the loop closure, continuous over the lap boundary */
-const pulse2 = (u: number) => { const v = fract(u + 0.5); return clamp(ease(0.34, 0.425, v) * (1 - ease(0.5, 0.6, v))); };
+const pulse2 = (u: number) => { const v = fract(u + 0.5); return clamp(ease(0.27, 0.43, v) * (1 - ease(0.5, 0.64, v))); };

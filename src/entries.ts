@@ -120,7 +120,7 @@ const META: Record<string, Meta> = {
   },
   'polka': {
     kinds: ['tool'], shape: 'cloud',
-    facts: ['C++ / PCL / CUDA', 'IMU deskewing', 'Humble and Jazzy'],
+    facts: ['C++ / PCL / CUDA', 'IMU deskewing', 'In the official ROS index'],
     summary: 'Merges several LiDARs into one clean point cloud in 35 to 45 ms. Open source.',
   },
 };

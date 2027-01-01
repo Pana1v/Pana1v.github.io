@@ -24,8 +24,7 @@ const GROUPS: [string, string[]][] = [
   ['Vision and data', ['video-to-data', 'egocentric-pipeline', 'flipkart-grid']],
   ['Robots and competitions', ['abu-robocon', 'autonomous-nav-slam', 'rigbetel-inter-iit']],
 ];
-// Flipkart waits for its loop; remove this line's second test when public/loops/vision exists
-const PROJECTS = INDEX.filter((e) => !e.kinds.includes('essay') && e.id !== 'flipkart-grid');
+const PROJECTS = INDEX.filter((e) => !e.kinds.includes('essay'));
 const grouped = GROUPS.map(([title, ids], g) => ({
   title,
   items: [
